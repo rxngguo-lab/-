@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>杖劍傳說：坎斯汀之約（單人GM版）</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-panel: #0b1120;
+      --border: #334155;
+      --gold: #f59e0b;
+      --gold-light: #fcd34d;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --red: #ef4444;
+      --green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0; padding: 0;
+      background: #020617;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      display: flex; justify-content: center;
+      min-height: 100vh;
+    }
+    #app {
+      width: 100%; max-width: 480px;
+      background: var(--bg-dark);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: relative;
+      padding-bottom: 68px;
+    }
+    /* Top Header */
+    .top-bar {
+      background: linear-gradient(135deg, #1e1b4b, #0f172a);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 30;
+    }
+    .res-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 6px; font-size: 12px; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .res-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      display: flex; align-items: center; gap: 4px;
+      font-weight: 600;
+    }
+    .hero-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 8px 10px; border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .class-badge {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .class-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: bold;
+    }
+    .sword-theme { background: linear-gradient(135deg, #b91c1c, #f59e0b); }
+    .staff-theme { background: linear-gradient(135deg, #4338ca, #06b6d4); }
+    .switch-btn {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; border: none; border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+    }
+    .switch-btn:active { transform: scale(0.96); }
+
+    /* Battle Arena */
+    .arena-box {
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+    canvas#battleCanvas {
+      width: 100%; height: 135px;
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 65%, #14532d 100%);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .arena-controls {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 6px; font-size: 11px; color: var(--text-muted);
+    }
+    .speed-btn {
+      background: var(--bg-card); color: var(--gold-light);
+      border: 1px solid var(--gold); border-radius: 6px;
+      padding: 2px 8px; font-size: 11px; font-weight: bold; cursor: pointer;
+    }
+
+    /* Main Content Tabs */
+    .tab-page { display: none; padding: 12px; flex: 1; }
+    .tab-page.active { display: block; }
+    .section-title {
+      font-size: 14px; font-weight: 700; color: var(--gold-light);
+      margin: 0 0 8px 0; display: flex; justify-content: space-between; align-items: center;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Fog Map */
+    .region-tabs {
+      display: flex; gap: 6px; margin-bottom: 10px;
+    }
+    .region-btn {
+      flex: 1; padding: 7px 4px; font-size: 12px; font-weight: 700;
+      background: var(--bg-panel); color: var(--text-muted);
+      border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+    }
+    .region-btn.active {
+      background: #1d4ed8; color: #fff; border-color: #60a5fa;
+    }
+    .map-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      gap: 5px; margin-bottom: 10px;
+    }
+    .tile {
+      aspect-ratio: 1; border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 18px; cursor: pointer; position: relative;
+      border: 1px solid #334155; transition: transform 0.1s;
+    }
+    .tile:active { transform: scale(0.93); }
+    .tile.fog { background: #0f172a; color: #475569; }
+    .tile.fog.adjacent { background: #1e293b; border-color: #38bdf8; box-shadow: inset 0 0 8px rgba(56,189,248,0.3); }
+    .tile.cleared { background: #162235; border-color: #1e293b; }
+    .tile.boss { border-color: #ef4444; background: rgba(127, 29, 29, 0.45); }
+    .tile.player-here { box-shadow: 0 0 0 2px #facc15; }
+    .tile-tag { font-size: 9px; color: #cbd5e1; margin-top: 1px; }
+
+    /* Skill Loadout */
+    .slots-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .skill-slot {
+      background: var(--bg-panel); border: 1px dashed #475569;
+      border-radius: 8px; padding: 6px 4px; text-align: center;
+      min-height: 62px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .skill-slot.filled { border-style: solid; border-color: var(--cyan); background: #172554; }
+    .skill-slot.passive.filled { border-color: var(--purple); background: #2e1065; }
+    .skill-list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; margin-bottom: 6px;
+    }
+    .rarity-R { color: #93c5fd; }
+    .rarity-SR { color: #c084fc; }
+    .rarity-SSR { color: #fbbf24; }
+    .rarity-UR { color: #f87171; text-shadow: 0 0 6px rgba(248,113,113,0.5); }
+
+    /* Buttons */
+    .btn {
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #0f172a; }
+    .btn-green { background: #059669; }
+    .btn-red { background: #dc2626; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* GM Panel Inputs */
+    .gm-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .gm-field {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px;
+    }
+    .gm-field label {
+      display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;
+    }
+    .gm-field input, .gm-field select {
+      width: 100%; background: #1e293b; color: #fff;
+      border: 1px solid #475569; border-radius: 6px;
+      padding: 5px 7px; font-size: 13px; font-weight: bold;
+    }
+    .gm-quick-row {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    textarea.json-box {
+      width: 100%; height: 86px; background: #020617; color: #38bdf8;
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px; font-family: monospace; font-size: 11px;
+      user-select: text;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 480px;
+      background: #0b1120; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      z-index: 40; height: 60px;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11px; gap: 2px; cursor: pointer;
+    }
+    .nav-item.active { color: var(--gold-light); font-weight: 700; }
+    .nav-icon { font-size: 18px; }
+
+    /* Log & Toast */
+    .battle-log {
+      background: #020617; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px; height: 92px; overflow-y: auto; font-size: 11px;
+      line-height: 1.45; color: #cbd5e1;
+    }
+    .toast {
+      position: fixed; top: 75px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--gold);
+      color: var(--gold-light); padding: 8px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="toast" class="toast">提示訊息</div>
+
+  <!-- Top Resource & Class Header -->
+  <div class="top-bar">
+    <div class="res-row">
+      <div class="res-pill">💎 <span id="uiGems">0</span></div>
+      <div class="res-pill">🪙 <span id="uiGold">0</span></div>
+      <div class="res-pill">📘 <span id="uiExp">0</span></div>
+      <div class="res-pill">🎫 <span id="uiTickets">0</span></div>
+    </div>
+    <div class="hero-bar">
+      <div class="class-badge">
+        <div id="uiClassIcon" class="class-icon sword-theme">⚔️</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;">
+            <span id="uiClassName">見習劍士</span> · Lv.<span id="uiLevel">1</span>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;">
+            戰力 <span id="uiPower" style="color:#fcd34d;font-weight:700;">0</span> ｜ 幻獸：<span id="uiPetName">無</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-green btn-sm" onclick="promoteClass()">進階轉職</button>
+        <button class="switch-btn" onclick="toggleWeaponClass()">🔄 切換</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Auto-Combat Arena -->
+  <div class="arena-box">
+    <canvas id="battleCanvas" width="440" height="135"></canvas>
+    <div class="arena-controls">
+      <span id="uiBattleStatus">巡邏討伐中：坎斯汀史萊姆</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="speed-btn" onclick="claimIdleBox()">🎁 掛機寶箱 (<span id="uiIdleSec">0</span>s)</button>
+        <button class="speed-btn" id="uiSpeedBtn" onclick="toggleSpeed()">1x 速度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 1: 迷霧探索 -->
+  <div id="page-map" class="tab-page active">
+    <div class="region-tabs">
+      <button class="region-btn active" id="regBtn0" onclick="selectRegion(0)">🌲 坎斯汀森林</button>
+      <button class="region-btn" id="regBtn1" onclick="selectRegion(1)">🏛️ 星辰遺跡</button>
+      <button class="region-btn" id="regBtn2" onclick="selectRegion(2)">🌋 熔岩裂谷</button>
+    </div>
+    <div class="card">
+      <div class="section-title">
+        <span id="uiRegionTitle">坎斯汀森林（探索度 0%）</span>
+        <button class="btn btn-sm" onclick="resetCurrentMap()">重置迷霧</button>
+      </div>
+      <div id="mapGrid" class="map-grid"></div>
+      <div style="font-size:11px;color:#94a3b8;">
+        點擊發光相鄰迷霧格推進：⚔️魔物 ｜ 📦寶箱 ｜ ⛲聖泉 ｜ ❓奇遇 ｜ 👹首領
+      </div>
+    </div>
+    <div class="section-title">冒險與戰鬥日誌</div>
+    <div id="battleLog" class="battle-log"></div>
+  </div>
+
+  <!-- PAGE 2: 4+4 技能盤 -->
+  <div id="page-skills" class="tab-page">
+    <div class="card">
+      <div class="section-title">
+        <span>主動戰技槽（依序 #1 → #4 自動連攜）</span>
+        <span style="font-size:11px;color:#38bdf8;" id="uiSkillPresetTag">劍系配置</span>
+      </div>
+      <div id="activeSlots" class="slots-grid"></div>
+
+      <div class="section-title">
+        <span>被動秘法槽（4 槽增益與追擊觸發）</span>
+      </div>
+      <div id="passiveSlots" class="slots-grid"></div>
+    </div>
+
+    <div class="section-title">已解鎖技能書庫（點擊裝備 / 升級）</div>
+    <div id="skillLibrary"></div>
+  </div>
+
+  <!-- PAGE 3: 角色與鍛造 -->
+  <div id="page-hero" class="tab-page">
+    <div class="card">
+      <div class="section-title">冒險者基礎屬性</div>
+      <div id="heroStatsPanel" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button class="btn btn-gold" style="flex:1;" onclick="levelUpHero()">升級角色（消耗 <span id="uiLvCost">100</span> 經驗）</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">共鳴裝備鍛造（雙職業無損共享）</div>
+      <div id="equipList"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: 女神祈願 -->
+  <div id="page-gacha" class="tab-page">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:34px;margin-bottom:4px;">🗽✨</div>
+      <div style="font-size:15px;font-weight:700;color:#fcd34d;">坎斯汀女神像祈願</div>
+      <div style="font-size:11px;color:#94a3b8;margin:4px 0 12px;">
+        可祈願獲得各階級技能書與隨行「幻獸」<br/>
+        當前爆率：UR <span id="uiRateUR">5</span>% ｜ SSR <span id="uiRateSSR">15</span>%
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="btn" onclick="doGacha(1)">祈願 1 次 (1 券 / 150 鑽)</button>
+        <button class="btn btn-gold" onclick="doGacha(10)">十連祈願 (10 券 / 1350 鑽)</button>
+      </div>
+    </div>
+    <div class="section-title">隨行幻獸夥伴（點擊出戰）</div>
+    <div id="petList"></div>
+  </div>
+
+  <!-- PAGE 5: GM 資源與數值編輯器 -->
+  <div id="page-gm" class="tab-page">
+    <div class="card">
+      <div class="section-title">
+        <span>⚙️ GM 資源與角色編輯器</span>
+        <span style="font-size:11px;color:#10b981;">即時生效並自動存檔</span>
+      </div>
+      <div class="gm-grid">
+        <div class="gm-field">
+          <label>💎 星鑽數量</label>
+          <input type="number" id="gmGems" onchange="applyGmField('gems', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>🪙 金幣數量</label>
+          <input type="number" id="gmGold" onchange="applyGmField('gold', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>📘 技能與角色經驗</label>
+          <input type="number" id="gmExp" onchange="applyGmField('exp', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>🎫 女神祈願券</label>
+          <input type="number" id="gmTickets" onchange="applyGmField('tickets', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>🆙 角色等級</label>
+          <input type="number" id="gmLevel" min="1" max="9999" onchange="applyGmField('level', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>🎖️ 轉職階級 (0~2)</label>
+          <select id="gmTier" onchange="applyGmField('tier', this.value)">
+            <option value="0">0 階：見習劍士 / 見習法師</option>
+            <option value="1">1 階：狂熱鬥士 / 元素術士</option>
+            <option value="2">2 階：聖殿騎士 / 森羅賢者</option>
+          </select>
+        </div>
+      </div>
+      <div class="gm-quick-row">
+        <button class="btn btn-gold btn-sm" onclick="gmQuickBoost()">+10萬全資源</button>
+        <button class="btn btn-green btn-sm" onclick="gmUnlockAll()">解鎖全技能與幻獸</button>
+        <button class="btn btn-sm" onclick="gmMaxSkills()">全技能升至 Lv.10</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🎛️ 遊戲平衡與機率參數設計</div>
+      <div class="gm-grid">
+        <div class="gm-field">
+          <label>⚔️ 玩家攻擊力倍率</label>
+          <input type="number" step="0.1" id="gmAtkMult" onchange="applyGmConfig('atkMult', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>❤️ 玩家生命值倍率</label>
+          <input type="number" step="0.1" id="gmHpMult" onchange="applyGmConfig('hpMult', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>👹 怪物血量倍率</label>
+          <input type="number" step="0.1" id="gmEnemyHpMult" onchange="applyGmConfig('enemyHpMult', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>🎁 掛機收益倍率</label>
+          <input type="number" step="0.5" id="gmIdleMult" onchange="applyGmConfig('idleMult', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>🌟 UR 祈願機率 (%)</label>
+          <input type="number" min="0" max="100" id="gmUrRate" onchange="applyGmConfig('urRate', this.value)" />
+        </div>
+        <div class="gm-field">
+          <label>✨ SSR 祈願機率 (%)</label>
+          <input type="number" min="0" max="100" id="gmSsrRate" onchange="applyGmConfig('ssrRate', this.value)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">💾 自訂配置與存檔代碼（JSON）</div>
+      <textarea id="gmJsonBox" class="json-box" placeholder="點擊下方「匯出設定檔」可複製完整資源與參數JSON..."></textarea>
+      <div class="gm-quick-row">
+        <button class="btn btn-sm" onclick="exportSaveJson()">匯出存檔代碼</button>
+        <button class="btn btn-green btn-sm" onclick="importSaveJson()">匯入並套用</button>
+        <button class="btn btn-red btn-sm" onclick="hardResetGame()">重置初始存檔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('map', this)">
+      <span class="nav-icon">🗺️</span><span>探索</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('skills', this)">
+      <span class="nav-icon">⚡</span><span>技能</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('hero', this)">
+      <span class="nav-icon">🛡️</span><span>角色</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('gacha', this)">
+      <span class="nav-icon">🗽</span><span>祈願</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('gm', this)">
+      <span class="nav-icon">⚙️</span><span>GM設計</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+/* ================= DATA DEFINITIONS ================= */
+const CLASS_NAMES = {
+  sword: ['見習劍士', '狂熱鬥士', '聖殿騎士'],
+  staff: ['見習法師', '元素術士', '森羅賢者']
+};
+
+const ALL_SKILLS = [
+  // Sword Active
+  { id: 'sw_slash', name: '疾風連斬', weapon: 'sword', type: 'active', rarity: 'R', mult: 1.35, desc: '快速斬擊目標造成 135% 物理傷害' },
+  { id: 'sw_whirl', name: '旋風烈斬', weapon: 'sword', type: 'active', rarity: 'SR', mult: 1.65, desc: '劍氣橫掃造成 165% 傷害並提升暴擊' },
+  { id: 'sw_judge', name: '聖光裁決劍', weapon: 'sword', type: 'active', rarity: 'SSR', mult: 2.25, desc: '凝聚聖劍重劈造成 225% 神聖傷害' },
+  { id: 'sw_dragon', name: '蒼穹龍破斬', weapon: 'sword', type: 'active', rarity: 'UR', mult: 3.10, desc: '召喚巨龍劍影造成 310% 毀滅打擊' },
+  // Staff Active
+  { id: 'st_bolt', name: '奧術飛彈', weapon: 'staff', type: 'active', rarity: 'R', mult: 1.40, desc: '發射奧術能量造成 140% 魔法傷害' },
+  { id: 'st_fire', name: '烈焰爆裂', weapon: 'staff', type: 'active', rarity: 'SR', mult: 1.75, desc: '引爆火元素造成 175% 灼燒傷害' },
+  { id: 'st_storm', name: '星辰隕落', weapon: 'staff', type: 'active', rarity: 'SSR', mult: 2.35, desc: '召喚流星墜擊造成 235% 星界傷害' },
+  { id: 'st_abyss', name: '森羅萬象咒', weapon: 'staff', type: 'active', rarity: 'UR', mult: 3.25, desc: '解放元素終極奧義造成 325% 傷害' },
+  // Universal / Hybrid Passives
+  { id: 'pa_combo', name: '連攜追擊', weapon: 'all', type: 'passive', rarity: 'R', desc: '每次施放戰技額外追加 35% 追擊傷害' },
+  { id: 'pa_vamp', name: '嗜血戰意', weapon: 'all', type: 'passive', rarity: 'SR', desc: '造成傷害時回復 8% 生命值' },
+  { id: 'pa_shield', name: '奧術護壁', weapon: 'all', type: 'passive', rarity: 'SSR', desc: '受到傷害減少 22% 並提升 15% 攻擊' },
+  { id: 'pa_echo', name: '雙魂共鳴', weapon: 'all', type: 'passive', rarity: 'UR', desc: '戰技傷害提升 40%，暴擊傷害大幅強化' }
+];
+
+const ALL_PETS = [
+  { id: 'pet_slime', name: '水滴史萊姆', icon: '💧', rarity: 'R', atkBonus: 0.08, desc: '全攻擊 +8%' },
+  { id: 'pet_wolf', name: '蒼風幻狼', icon: '🐺', rarity: 'SR', atkBonus: 0.16, desc: '全攻擊 +16%' },
+  { id: 'pet_phoenix', name: '熾焰不死鳥', icon: '🔥', rarity: 'SSR', atkBonus: 0.28, desc: '全攻擊 +28%' },
+  { id: 'pet_dragon', name: '星界聖龍', icon: '🐉', rarity: 'UR', atkBonus: 0.45, desc: '全攻擊 +45%' }
+];
+
+const REGIONS = [
+  { name: '坎斯汀森林', baseHp: 220, baseAtk: 24, rewardGold: 80, rewardExp: 65, bossName: '森林古樹王' },
+  { name: '星辰遺跡', baseHp: 950, baseAtk: 85, rewardGold: 240, rewardExp: 190, bossName: '星界守護者' },
+  { name: '熔岩裂谷', baseHp: 3400, baseAtk: 260, rewardGold: 680, rewardExp: 520, bossName: '炎魔領主巴洛' }
+];
+
+const DEFAULT_STATE = {
+  gems: 1500,
+  gold: 800,
+  exp: 500,
+  tickets: 10,
+  level: 1,
+  tier: 0,
+  weaponClass: 'sword',
+  equips: { weapon: 1, armor: 1, ring: 1, boots: 1 },
+  unlockedSkills: { sw_slash: 1, st_bolt: 1, pa_combo: 1 },
+  loadouts: {
+    sword: { active: ['sw_slash', null, null, null], passive: ['pa_combo', null, null, null] },
+    staff: { active: ['st_bolt', null, null, null], passive: ['pa_combo', null, null, null] }
+  },
+  unlockedPets: ['pet_slime'],
+  equippedPet: 'pet_slime',
+  regionIdx: 0,
+  maps: {},
+  playerPos: { r: 2, c: 0 },
+  idleSeconds: 0,
+  speed: 1,
+  gmConfig: {
+    atkMult: 1.0,
+    hpMult: 1.0,
+    enemyHpMult: 1.0,
+    idleMult: 1.0,
+    urRate: 5,
+    ssrRate: 15
+  }
+};
+
+let state = loadState();
+let battleState = {
+  heroHp: 100, heroMaxHp: 100,
+  enemyHp: 100, enemyMaxHp: 100,
+  enemyName: '坎斯汀史萊姆',
+  enemyAtk: 15,
+  isBoss: false,
+  slotCursor: 0,
+  animTick: 0,
+  hitFlash: 0,
+  lastSkillText: ''
+};
+
+/* ================= SAVE / LOAD ================= */
+function loadState() {
+  try {
+    const raw = localStorage.getItem('staff_sword_gm_save_v1');
+    if (!raw) return initFreshState();
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_STATE,
+      ...parsed,
+      gmConfig: { ...DEFAULT_STATE.gmConfig, ...(parsed.gmConfig || {}) }
+    };
+  } catch (e) {
+    return initFreshState();
+  }
+}
+
+function initFreshState() {
+  const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  for (let i = 0; i < REGIONS.length; i++) s.maps[i] = generateRegionMap(i);
+  return s;
+}
+
+function saveState() {
+  localStorage.setItem('staff_sword_gm_save_v1', JSON.stringify(state));
+}
+
+function generateRegionMap(regIdx) {
+  const rows = 5, cols = 6;
+  const grid = [];
+  const types = ['mob', 'mob', 'chest', 'spring', 'event'];
+  for (let r = 0; r < rows; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      let type = types[Math.floor(Math.random() * types.length)];
+      if (r === 2 && c === 0) type = 'start';
+      if (r === 2 && c === cols - 1) type = 'boss';
+      row.push({ type, revealed: (r === 2 && c === 0), cleared: (r === 2 && c === 0) });
+    }
+    grid.push(row);
+  }
+  return grid;
+}
+
+/* ================= STATS CALCULATION ================= */
+function getHeroStats() {
+  const tierBonus = 1 + state.tier * 0.45;
+  const eqAtk = state.equips.weapon * 18 + state.equips.ring * 12;
+  const eqHp = state.equips.armor * 140 + state.equips.boots * 90;
+  const pet = ALL_PETS.find(p => p.id === state.equippedPet);
+  const petMult = 1 + (pet ? pet.atkBonus : 0);
+
+  const loadout = state.loadouts[state.weaponClass];
+  let passiveAtkMult = 1;
+  let dmgReduce = 0;
+  if (loadout.passive.includes('pa_shield')) { passiveAtkMult += 0.15; dmgReduce += 0.22; }
+  if (loadout.passive.includes('pa_echo')) { passiveAtkMult += 0.40; }
+
+  const baseAtk = (45 + state.level * 14 + eqAtk) * tierBonus * petMult * passiveAtkMult;
+  const baseHp = (360 + state.level * 95 + eqHp) * tierBonus;
+
+  const atk = Math.round(baseAtk * state.gmConfig.atkMult);
+  const maxHp = Math.round(baseHp * state.gmConfig.hpMult);
+  const def = Math.round((12 + state.level * 4 + state.equips.armor * 6) * tierBonus);
+  const crit = Math.min(85, 12 + state.tier * 8 + state.equips.ring * 2);
+  const power = Math.round(atk * 3.2 + maxHp * 0.45 + def * 2.5);
+
+  return { atk, maxHp, def, crit, dmgReduce, power };
+}
+
+/* ================= COMBAT ENGINE ================= */
+function spawnNormalEnemy() {
+  const reg = REGIONS[state.regionIdx];
+  const scale = 1 + (state.level - 1) * 0.08;
+  battleState.isBoss = false;
+  battleState.enemyName = `${reg.name}巡邏魔物`;
+  battleState.enemyMaxHp = Math.round(reg.baseHp * scale * state.gmConfig.enemyHpMult);
+  battleState.enemyHp = battleState.enemyMaxHp;
+  battleState.enemyAtk = Math.round(reg.baseAtk * scale);
+}
+
+function spawnBossEnemy() {
+  const reg = REGIONS[state.regionIdx];
+  battleState.isBoss = true;
+  battleState.enemyName = `【首領】${reg.bossName}`;
+  battleState.enemyMaxHp = Math.round(reg.baseHp * 3.2 * state.gmConfig.enemyHpMult);
+  battleState.enemyHp = battleState.enemyMaxHp;
+  battleState.enemyAtk = Math.round(reg.baseAtk * 2.1);
+  addLog(`🔥 遭遇區域首領：${battleState.enemyName}！`);
+}
+
+function stepCombatTurn() {
+  const stats = getHeroStats();
+  if (battleState.heroHp <= 0 || battleState.heroHp > stats.maxHp) {
+    battleState.heroMaxHp = stats.maxHp;
+    battleState.heroHp = stats.maxHp;
+  }
+
+  const loadout = state.loadouts[state.weaponClass];
+  let skillId = null;
+  for (let i = 0; i < 4; i++) {
+    const idx = (battleState.slotCursor + i) % 4;
+    if (loadout.active[idx]) {
+      skillId = loadout.active[idx];
+      battleState.slotCursor = (idx + 1) % 4;
+      break;
+    }
+  }
+
+  const skill = ALL_SKILLS.find(s => s.id === skillId);
+  const skLv = skill ? (state.unlockedSkills[skill.id] || 1) : 1;
+  const mult = skill ? skill.mult * (1 + (skLv - 1) * 0.12) : 1.0;
+
+  let dmg = stats.atk * mult;
+  const isCrit = Math.random() * 100 < stats.crit;
+  if (isCrit) dmg *= (loadout.passive.includes('pa_echo') ? 2.1 : 1.65);
+
+  if (loadout.passive.includes('pa_combo')) {
+    dmg += stats.atk * 0.35;
+  }
+
+  dmg = Math.max(1, Math.round(dmg));
+  battleState.enemyHp = Math.max(0, battleState.enemyHp - dmg);
+  battleState.hitFlash = 6;
+  battleState.lastSkillText = `${skill ? skill.name : '普通攻擊'} -${dmg}${isCrit ? '💥' : ''}`;
+
+  if (loadout.passive.includes('pa_vamp')) {
+    battleState.heroHp = Math.min(stats.maxHp, battleState.heroHp + Math.round(dmg * 0.08));
+  }
+
+  if (battleState.enemyHp <= 0) {
+    const reg = REGIONS[state.regionIdx];
+    const multReward = battleState.isBoss ? 4 : 1;
+    const goldGain = Math.round(reg.rewardGold * multReward);
+    const expGain = Math.round(reg.rewardExp * multReward);
+    state.gold += goldGain;
+    state.exp += expGain;
+    if (battleState.isBoss) {
+      state.gems += 120;
+      addLog(`🏆 擊敗 ${battleState.enemyName}！獲得 💎120、🪙${goldGain}、📘${expGain}`);
+    }
+    spawnNormalEnemy();
+    saveState();
+    refreshAllUI();
+    return;
+  }
+
+  // Enemy counterattack
+  const rawEnemyDmg = Math.max(1, battleState.enemyAtk - stats.def * 0.45);
+  const finalEnemyDmg = Math.max(1, Math.round(rawEnemyDmg * (1 - stats.dmgReduce)));
+  battleState.heroHp = Math.max(0, battleState.heroHp - finalEnemyDmg);
+
+  if (battleState.heroHp <= 0) {
+    addLog(`💀 不敵 ${battleState.enemyName}，已自動撤退並重整狀態！`);
+    battleState.heroHp = stats.maxHp;
+    spawnNormalEnemy();
+  }
+}
+
+/* ================= CANVAS RENDERER ================= */
+function drawBattleCanvas() {
+  const canvas = document.getElementById('battleCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  battleState.animTick += 0.1;
+  const bob = Math.sin(battleState.animTick) * 3;
+
+  // Ground line
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.beginPath(); ctx.moveTo(20, 108); ctx.lineTo(w - 20, 108); ctx.stroke();
+
+  // Hero Avatar
+  const heroX = 95 + (battleState.hitFlash > 0 ? 12 : 0);
+  const heroY = 72 + bob;
+  ctx.fillStyle = state.weaponClass === 'sword' ? '#f59e0b' : '#38bdf8';
+  ctx.beginPath(); ctx.arc(heroX, heroY, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.font = '22px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(state.weaponClass === 'sword' ? '🗡️' : '🪄', heroX, heroY + 8);
+
+  // Hero HP Bar
+  const stats = getHeroStats();
+  const hPct = Math.max(0, Math.min(1, battleState.heroHp / Math.max(1, stats.maxHp)));
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(45, 22, 100, 10);
+  ctx.fillStyle = '#10b981'; ctx.fillRect(45, 22, 100 * hPct, 10);
+  ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif';
+  ctx.fillText(`HP ${battleState.heroHp}/${stats.maxHp}`, 95, 17);
+
+  // Pet Avatar
+  const pet = ALL_PETS.find(p => p.id === state.equippedPet);
+  if (pet) {
+    ctx.font = '16px sans-serif';
+    ctx.fillText(pet.icon, heroX - 34, heroY + 12 - bob);
+  }
+
+  // Enemy Avatar
+  const enemyX = 340;
+  const enemyY = 70 - bob;
+  ctx.fillStyle = battleState.isBoss ? '#991b1b' : '#4c1d95';
+  ctx.beginPath(); ctx.arc(enemyX, enemyY, battleState.isBoss ? 26 : 20, 0, Math.PI * 2); ctx.fill();
+  ctx.font = battleState.isBoss ? '26px sans-serif' : '22px sans-serif';
+  ctx.fillText(battleState.isBoss ? '👹' : '👾', enemyX, enemyY + 9);
+
+  // Enemy HP Bar
+  const ePct = Math.max(0, Math.min(1, battleState.enemyHp / Math.max(1, battleState.enemyMaxHp)));
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(280, 22, 120, 10);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(280, 22, 120 * ePct, 10);
+  ctx.fillStyle = '#fca5a5'; ctx.font = '10px sans-serif';
+  ctx.fillText(`${battleState.enemyHp}/${battleState.enemyMaxHp}`, 340, 17);
+
+  // Floating Skill Text
+  if (battleState.hitFlash > 0) {
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(battleState.lastSkillText, 220, 52 - (6 - battleState.hitFlash) * 3);
+    battleState.hitFlash--;
+  }
+
+  document.getElementById('uiBattleStatus').textContent = `討伐中：${battleState.enemyName}`;
+  requestAnimationFrame(drawBattleCanvas);
+}
+
+/* ================= GAME ACTIONS ================= */
+function toggleWeaponClass() {
+  state.weaponClass = state.weaponClass === 'sword' ? 'staff' : 'sword';
+  battleState.slotCursor = 0;
+  showToast(`已無損切換為【${CLASS_NAMES[state.weaponClass][state.tier]}】`);
+  saveState();
+  refreshAllUI();
+}
+
+function promoteClass() {
+  if (state.tier >= 2) return showToast('已達目前最高轉職階級！');
+  const reqLv = (state.tier + 1) * 10;
+  const costGold = (state.tier + 1) * 1500;
+  if (state.level < reqLv) return showToast(`需要角色 Lv.${reqLv} 才可轉職`);
+  if (state.gold < costGold) return showToast(`需要 🪙${costGold} 金幣`);
+  state.gold -= costGold;
+  state.tier += 1;
+  showToast(`🎉 進階轉職成功！【${CLASS_NAMES[state.weaponClass][state.tier]}】`);
+  saveState();
+  refreshAllUI();
+}
+
+function levelUpHero() {
+  const cost = state.level * 100;
+  if (state.exp < cost) return showToast(`經驗不足（需要 📘${cost}）`);
+  state.exp -= cost;
+  state.level += 1;
+  battleState.heroHp = getHeroStats().maxHp;
+  showToast(`⬆️ 角色升至 Lv.${state.level}！`);
+  saveState();
+  refreshAllUI();
+}
+
+function upgradeEquip(slot) {
+  const lv = state.equips[slot];
+  const cost = lv * 120;
+  if (state.gold < cost) return showToast(`金幣不足（需要 🪙${cost}）`);
+  state.gold -= cost;
+  state.equips[slot] += 1;
+  showToast(`🔨 裝備強化至 +${state.equips[slot]}！`);
+  saveState();
+  refreshAllUI();
+}
+
+function claimIdleBox() {
+  if (state.idleSeconds < 5) return showToast('掛機時間累積中，請稍候再領取');
+  const mult = state.gmConfig.idleMult;
+  const g = Math.round(state.idleSeconds * 4 * mult);
+  const e = Math.round(state.idleSeconds * 3 * mult);
+  state.gold += g;
+  state.exp += e;
+  state.idleSeconds = 0;
+  showToast(`🎁 領取掛機獎勵：🪙${g}、📘${e}`);
+  saveState();
+  refreshAllUI();
+}
+
+function toggleSpeed() {
+  state.speed = state.speed === 1 ? 2 : 1;
+  document.getElementById('uiSpeedBtn').textContent = `${state.speed}x 速度`;
+  saveState();
+}
+
+/* ================= MAP EXPLORATION ================= */
+function selectRegion(idx) {
+  state.regionIdx = idx;
+  state.playerPos = { r: 2, c: 0 };
+  if (!state.maps[idx]) state.maps[idx] = generateRegionMap(idx);
+  spawnNormalEnemy();
+  saveState();
+  refreshAllUI();
+}
+
+function resetCurrentMap() {
+  state.maps[state.regionIdx] = generateRegionMap(state.regionIdx);
+  state.playerPos = { r: 2, c: 0 };
+  showToast('已重新生成本區迷霧地圖');
+  saveState();
+  refreshAllUI();
+}
+
+function isAdjacentToRevealed(grid, r, c) {
+  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  for (const [dr, dc] of dirs) {
+    const nr = r + dr, nc = c + dc;
+    if (grid[nr] && grid[nr][nc] && grid[nr][nc].revealed) return true;
+  }
+  return false;
+}
+
+function clickMapTile(r, c) {
+  const grid = state.maps[state.regionIdx];
+  const tile = grid[r][c];
+  if (!tile.revealed && !isAdjacentToRevealed(grid, r, c)) {
+    return showToast('只能探索與已驅散區域相鄰的迷霧！');
+  }
+  tile.revealed = true;
+  state.playerPos = { r, c };
+  const reg = REGIONS[state.regionIdx];
+
+  if (!tile.cleared) {
+    tile.cleared = true;
+    if (tile.type === 'chest') {
+      const gems = 40 + state.regionIdx * 25;
+      state.gems += gems;
+      state.gold += reg.rewardGold * 2;
+      addLog(`📦 發現隱藏寶箱！獲得 💎${gems} 與 🪙${reg.rewardGold * 2}`);
+    } else if (tile.type === 'spring') {
+      battleState.heroHp = getHeroStats().maxHp;
+      state.exp += reg.rewardExp * 2;
+      addLog(`⛲ 沐浴女神聖泉，生命全滿並獲得 📘${reg.rewardExp * 2}`);
+    } else if (tile.type === 'event') {
+      state.tickets += 1;
+      addLog(`❓ 觸發旅人奇遇，獲得 🎫女神祈願券 x1！`);
+    } else if (tile.type === 'mob') {
+      state.gold += reg.rewardGold;
+      state.exp += reg.rewardExp;
+      addLog(`⚔️ 掃蕩迷霧魔物，獲得 🪙${reg.rewardGold}、📘${reg.rewardExp}`);
+    } else if (tile.type === 'boss') {
+      spawnBossEnemy();
+    }
+  } else if (tile.type === 'boss') {
+    spawnBossEnemy();
+  }
+  saveState();
+  refreshAllUI();
+}
+
+/* ================= SKILLS & GACHA ================= */
+function toggleEquipSkill(skillId) {
+  const sk = ALL_SKILLS.find(s => s.id === skillId);
+  if (!sk) return;
+  const loadout = state.loadouts[state.weaponClass];
+  const arr = sk.type === 'active' ? loadout.active : loadout.passive;
+  const existingIdx = arr.indexOf(skillId);
+  if (existingIdx !== -1) {
+    arr[existingIdx] = null;
+    showToast(`已卸下【${sk.name}】`);
+  } else {
+    const emptyIdx = arr.indexOf(null);
+    if (emptyIdx === -1) return showToast('該類型技能槽已滿（最多 4 個）');
+    arr[emptyIdx] = skillId;
+    showToast(`已裝備【${sk.name}】至 #${emptyIdx + 1}`);
+  }
+  saveState();
+  refreshAllUI();
+}
+
+function upgradeSkill(skillId) {
+  const curLv = state.unlockedSkills[skillId] || 1;
+  const cost = curLv * 120;
+  if (state.exp < cost) return showToast(`經驗不足（需要 📘${cost}）`);
+  state.exp -= cost;
+  state.unlockedSkills[skillId] = curLv + 1;
+  showToast(`技能升級至 Lv.${curLv + 1}！`);
+  saveState();
+  refreshAllUI();
+}
+
+function doGacha(times) {
+  const gemCost = times === 1 ? 150 : 1350;
+  if (state.tickets >= times) {
+    state.tickets -= times;
+  } else if (state.gems >= gemCost) {
+    state.gems -= gemCost;
+  } else {
+    return showToast('祈願券與星鑽不足！可在「GM設計」頁直接補充');
+  }
+
+  const results = [];
+  const urP = Number(state.gmConfig.urRate) || 5;
+  const ssrP = Number(state.gmConfig.ssrRate) || 15;
+
+  for (let i = 0; i < times; i++) {
+    const roll = Math.random() * 100;
+    let rarity = 'R';
+    if (roll < urP) rarity = 'UR';
+    else if (roll < urP + ssrP) rarity = 'SSR';
+    else if (roll < urP + ssrP + 35) rarity = 'SR';
+
+    if (Math.random() < 0.25) {
+      const pool = ALL_PETS.filter(p => p.rarity === rarity);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || ALL_PETS[0];
+      if (!state.unlockedPets.includes(pick.id)) state.unlockedPets.push(pick.id);
+      else state.gems += 50;
+      results.push(`[${pick.rarity}]幻獸·${pick.name}`);
+    } else {
+      const pool = ALL_SKILLS.filter(s => s.rarity === rarity);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || ALL_SKILLS[0];
+      state.unlockedSkills[pick.id] = (state.unlockedSkills[pick.id] || 0) + 1;
+      results.push(`[${pick.rarity}]技能·${pick.name}`);
+    }
+  }
+  addLog(`🗽 女神祈願結果：${results.join('、')}`);
+  showToast(`獲得 ${results[0]}${times > 1 ? ` 等 ${times} 項獎勵` : ''}`);
+  saveState();
+  refreshAllUI();
+}
+
+function equipPet(petId) {
+  state.equippedPet = petId;
+  showToast('已更換隨行幻獸！');
+  saveState();
+  refreshAllUI();
+}
+
+/* ================= GM EDITOR FUNCTIONS ================= */
+function applyGmField(key, val) {
+  const num = Number(val);
+  if (isNaN(num)) return;
+  if (key === 'tier') state.tier = Math.max(0, Math.min(2, num));
+  else if (key === 'level') state.level = Math.max(1, num);
+  else state[key] = Math.max(0, num);
+
+  battleState.heroHp = getHeroStats().maxHp;
+  saveState();
+  refreshAllUI();
+}
+
+function applyGmConfig(key, val) {
+  const num = Number(val);
+  if (isNaN(num)) return;
+  state.gmConfig[key] = Math.max(0, num);
+  battleState.heroHp = getHeroStats().maxHp;
+  saveState();
+  refreshAllUI();
+}
+
+function gmQuickBoost() {
+  state.gems += 100000;
+  state.gold += 100000;
+  state.exp += 100000;
+  state.tickets += 100;
+  showToast('已注入 +10萬全資源與 100 張祈願券！');
+  saveState();
+  refreshAllUI();
+}
+
+function gmUnlockAll() {
+  ALL_SKILLS.forEach(s => { if (!state.unlockedSkills[s.id]) state.unlockedSkills[s.id] = 1; });
+  ALL_PETS.forEach(p => { if (!state.unlockedPets.includes(p.id)) state.unlockedPets.push(p.id); });
+  showToast('已解鎖全職業技能書與全幻獸！');
+  saveState();
+  refreshAllUI();
+}
+
+function gmMaxSkills() {
+  ALL_SKILLS.forEach(s => { state.unlockedSkills[s.id] = 10; });
+  showToast('所有技能已強化至 Lv.10！');
+  saveState();
+  refreshAllUI();
+}
+
+function exportSaveJson() {
+  const box = document.getElementById('gmJsonBox');
+  box.value = JSON.stringify(state, null, 2);
+  box.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  showToast('已匯出並複製 JSON 設定檔！');
+}
+
+function importSaveJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById('gmJsonBox').value);
+    state = { ...DEFAULT_STATE, ...parsed, gmConfig: { ...DEFAULT_STATE.gmConfig, ...(parsed.gmConfig || {}) } };
+    saveState();
+    refreshAllUI();
+    showToast('✅ 已成功匯入並套用自訂數值！');
+  } catch (e) {
+    showToast('❌ JSON 格式錯誤，請檢查內容');
+  }
+}
+
+function hardResetGame() {
+  state = initFreshState();
+  spawnNormalEnemy();
+  saveState();
+  refreshAllUI();
+  showToast('已恢復初始存檔');
+}
+
+/* ================= UI RENDERING ================= */
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${tabId}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  refreshAllUI();
+}
+
+function addLog(msg) {
+  const logEl = document.getElementById('battleLog');
+  if (!logEl) return;
+  const line = document.createElement('div');
+  line.textContent = `[${new Date().toLocaleTimeString('zh-TW', { hour12: false })}] ${msg}`;
+  logEl.prepend(line);
+  while (logEl.children.length > 35) logEl.removeChild(logEl.lastChild);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function refreshAllUI() {
+  const stats = getHeroStats();
+  document.getElementById('uiGems').textContent = state.gems.toLocaleString();
+  document.getElementById('uiGold').textContent = state.gold.toLocaleString();
+  document.getElementById('uiExp').textContent = state.exp.toLocaleString();
+  document.getElementById('uiTickets').textContent = state.tickets.toLocaleString();
+
+  const iconEl = document.getElementById('uiClassIcon');
+  iconEl.textContent = state.weaponClass === 'sword' ? '⚔️' : '🪄';
+  iconEl.className = `class-icon ${state.weaponClass}-theme`;
+  document.getElementById('uiClassName').textContent = CLASS_NAMES[state.weaponClass][state.tier];
+  document.getElementById('uiLevel').textContent = state.level;
+  document.getElementById('uiPower').textContent = stats.power.toLocaleString();
+
+  const pet = ALL_PETS.find(p => p.id === state.equippedPet);
+  document.getElementById('uiPetName').textContent = pet ? `${pet.icon}${pet.name}` : '無';
+
+  // Render Map
+  [0, 1, 2].forEach(i => {
+    document.getElementById(`regBtn${i}`).classList.toggle('active', state.regionIdx === i);
+  });
+  const grid = state.maps[state.regionIdx] || generateRegionMap(state.regionIdx);
+  let revealedCount = 0;
+  const mapEl = document.getElementById('mapGrid');
+  mapEl.innerHTML = '';
+  const iconMap = { start: '🚩', mob: '⚔️', chest: '📦', spring: '⛲', event: '❓', boss: '👹' };
+
+  grid.forEach((row, r) => {
+    row.forEach((tile, c) => {
+      if (tile.revealed) revealedCount++;
+      const div = document.createElement('div');
+      const adj = !tile.revealed && isAdjacentToRevealed(grid, r, c);
+      div.className = `tile ${tile.revealed ? 'cleared' : 'fog'} ${adj ? 'adjacent' : ''} ${tile.type === 'boss' && tile.revealed ? 'boss' : ''}`;
+      if (state.playerPos.r === r && state.playerPos.c === c) div.classList.add('player-here');
+      div.innerHTML = tile.revealed ? `<span>${iconMap[tile.type]}</span>` : `<span>☁️</span>`;
+      div.onclick = () => clickMapTile(r, c);
+      mapEl.appendChild(div);
+    });
+  });
+  const pct = Math.round((revealedCount / 30) * 100);
+  document.getElementById('uiRegionTitle').textContent = `${REGIONS[state.regionIdx].name}（探索度 ${pct}%）`;
+
+  // Render Skills
+  document.getElementById('uiSkillPresetTag').textContent = state.weaponClass === 'sword' ? '劍系配置' : '杖系配置';
+  const loadout = state.loadouts[state.weaponClass];
+  ['active', 'passive'].forEach(kind => {
+    const container = document.getElementById(`${kind}Slots`);
+    container.innerHTML = '';
+    loadout[kind].forEach((sid, idx) => {
+      const sk = ALL_SKILLS.find(s => s.id === sid);
+      const box = document.createElement('div');
+      box.className = `skill-slot ${kind} ${sk ? 'filled' : ''}`;
+      box.innerHTML = sk
+        ? `<div style="font-size:10px;color:#94a3b8;">#${idx + 1}</div><div style="font-size:11px;font-weight:700;" class="rarity-${sk.rarity}">${sk.name}</div>`
+        : `<div style="font-size:11px;color:#64748b;">+${idx + 1} 空槽</div>`;
+      if (sk) box.onclick = () => toggleEquipSkill(sk.id);
+      container.appendChild(box);
+    });
+  });
+
+  const libEl = document.getElementById('skillLibrary');
+  libEl.innerHTML = '';
+  ALL_SKILLS.filter(s => s.weapon === state.weaponClass || s.weapon === 'all').forEach(sk => {
+    const lv = state.unlockedSkills[sk.id] || 0;
+    const isEquipped = loadout.active.includes(sk.id) || loadout.passive.includes(sk.id);
+    const row = document.createElement('div');
+    row.className = 'skill-list-item';
+    row.innerHTML = `
+      <div style="flex:1;padding-right:8px;">
+        <div style="font-size:13px;font-weight:700;">
+          <span class="rarity-${sk.rarity}">[${sk.rarity}]</span> ${sk.name}
+          <span style="font-size:11px;color:#94a3b8;">(${sk.type === 'active' ? '戰技' : '秘法'} ${lv > 0 ? 'Lv.' + lv : '未解鎖'})</span>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;">${sk.desc}</div>
+      </div>
+      <div style="display:flex;gap:4px;">
+        ${lv > 0 ? `
+          <button class="btn btn-sm ${isEquipped ? 'btn-red' : ''}" onclick="toggleEquipSkill('${sk.id}')">${isEquipped ? '卸下' : '裝備'}</button>
+          <button class="btn btn-green btn-sm" onclick="upgradeSkill('${sk.id}')">升級(${lv * 120})</button>
+        ` : `<span style="font-size:11px;color:#64748b;">祈願解鎖</span>`}
+      </div>
+    `;
+    libEl.appendChild(row);
+  });
+
+  // Render Hero & Equips
+  document.getElementById('uiLvCost').textContent = state.level * 100;
+  document.getElementById('heroStatsPanel').innerHTML = `
+    <div>⚔️ 攻擊力：<b>${stats.atk}</b></div>
+    <div>❤️ 最大生命：<b>${stats.maxHp}</b></div>
+    <div>🛡️ 防禦力：<b>${stats.def}</b></div>
+    <div>💥 暴擊率：<b>${stats.crit}%</b></div>
+  `;
+  const eqNames = { weapon: '共鳴主武', armor: '星紋聖鎧', ring: '元素魔戒', boots: '疾風戰靴' };
+  const eqEl = document.getElementById('equipList');
+  eqEl.innerHTML = '';
+  Object.keys(eqNames).forEach(k => {
+    const lv = state.equips[k];
+    const div = document.createElement('div');
+    div.className = 'skill-list-item';
+    div.innerHTML = `
+      <div><b>${eqNames[k]}</b> <span style="color:#fcd34d;">+${lv}</span></div>
+      <button class="btn btn-gold btn-sm" onclick="upgradeEquip('${k}')">鍛造 (🪙${lv * 120})</button>
+    `;
+    eqEl.appendChild(div);
+  });
+
+  // Render Gacha & Pets
+  document.getElementById('uiRateUR').textContent = state.gmConfig.urRate;
+  document.getElementById('uiRateSSR').textContent = state.gmConfig.ssrRate;
+  const petEl = document.getElementById('petList');
+  petEl.innerHTML = '';
+  ALL_PETS.forEach(p => {
+    const owned = state.unlockedPets.includes(p.id);
+    const active = state.equippedPet === p.id;
+    const div = document.createElement('div');
+    div.className = 'skill-list-item';
+    div.innerHTML = `
+      <div>
+        <span style="font-size:18px;">${p.icon}</span>
+        <b class="rarity-${p.rarity}">[${p.rarity}] ${p.name}</b>
+        <div style="font-size:11px;color:#94a3b8;">${p.desc}</div>
+      </div>
+      ${owned
+        ? `<button class="btn btn-sm ${active ? 'btn-green' : ''}" onclick="equipPet('${p.id}')">${active ? '出戰中' : '出戰'}</button>`
+        : `<span style="font-size:11px;color:#64748b;">未獲得</span>`}
+    `;
+    petEl.appendChild(div);
+  });
+
+  // Sync GM Inputs
+  document.getElementById('gmGems').value = state.gems;
+  document.getElementById('gmGold').value = state.gold;
+  document.getElementById('gmExp').value = state.exp;
+  document.getElementById('gmTickets').value = state.tickets;
+  document.getElementById('gmLevel').value = state.level;
+  document.getElementById('gmTier').value = state.tier;
+  document.getElementById('gmAtkMult').value = state.gmConfig.atkMult;
+  document.getElementById('gmHpMult').value = state.gmConfig.hpMult;
+  document.getElementById('gmEnemyHpMult').value = state.gmConfig.enemyHpMult;
+  document.getElementById('gmIdleMult').value = state.gmConfig.idleMult;
+  document.getElementById('gmUrRate').value = state.gmConfig.urRate;
+  document.getElementById('gmSsrRate').value = state.gmConfig.ssrRate;
+}
+
+/* ================= MAIN LOOP & SERVICE WORKER ================= */
+spawnNormalEnemy();
+battleState.heroHp = getHeroStats().maxHp;
+refreshAllUI();
+drawBattleCanvas();
+addLog('🌟 歡迎來到《杖劍傳說：坎斯汀之約》單人 GM 設計版！');
+
+setInterval(() => {
+  state.idleSeconds += 1;
+  document.getElementById('uiIdleSec').textContent = state.idleSeconds;
+  stepCombatTurn();
+  if (state.speed === 2) stepCombatTurn();
+}, 1000);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
